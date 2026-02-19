@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+# Helper commands
+help() {
+  cat << EOT
+NAME
+  allm - Apple LLM
+
+DESCRIPTION
+  Chat with or pipe to the built-in macOS LLMs you already have,
+  in the native UI or programatically in your terminal.
+
+SYNOPSIS
+  allm [-t <template>] [-lh] [prompt | - | < file]
+
+OPTIONS
+  -t <template>   Path to a prompt template file
+  -l              Use the local On-Device (offline) model
+  -h              Show this help text
+
+EOT
+  exit "$1";
+}
+
+model="AI"
+template="%s"
+
+while getopts "t:lh" arg; do
+  case $arg in
+    t) template="$(cat "$OPTARG")";;
+    l) model="On-Device AI";;
+    h) help 0;;
+    *) help 1;;
+  esac
+done
+
+if [[ -t 0 ]]; then
+  shortcuts run "Chat with $model";
+  exit;
+fi
+
+# shellcheck disable=SC2059
+printf "$template" "$(cat)" | shortcuts run "Ask $model" | cat;

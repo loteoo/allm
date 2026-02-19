@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Install shortcuts
+open shortcuts/*.shortcut
+
+# Install script
+# TODO...
